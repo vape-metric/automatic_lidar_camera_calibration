@@ -30,6 +30,11 @@ CameraInfo::CameraInfo(const std::string cameraInfoPath)
     }
 }
 
+CameraInfo::CameraInfo(const Eigen::Matrix3d& K)
+    : m_K(K)
+{
+}
+
 CameraInfo::~CameraInfo()
 {
 }

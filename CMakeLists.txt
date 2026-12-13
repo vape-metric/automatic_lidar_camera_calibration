@@ -25,3 +25,8 @@ add_subdirectory(src)
 if(BUILD_EXAMPLES)
   add_subdirectory(examples)
 endif(BUILD_EXAMPLES)
+
+# fork: the Python module of the mutual-information objective
+if(BUILD_PYTHON)
+  add_subdirectory(python)
+endif(BUILD_PYTHON)

@@ -21,6 +21,7 @@ class CameraInfo
     using Ptr = std::shared_ptr<CameraInfo>;
 
     explicit CameraInfo(const std::string cameraInfoPath);
+    explicit CameraInfo(const Eigen::Matrix3d& K);  // fork: the intrinsics in memory, for the Python module
     ~CameraInfo();
 
     const Eigen::Matrix3d& K() const;

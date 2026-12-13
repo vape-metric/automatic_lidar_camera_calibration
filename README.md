@@ -59,6 +59,21 @@ projected image:
 
 ![projected image](./docs/images/image.png)
 
+## :snake: Python module ##
+***
+
+`make python` builds the library, the apps and `build/python/sensors_calib_mi*.so`, a Python module (pybind11 of the
+interpreter on `PATH`) that reads the mutual-information objective of one scan and one image at a LiDAR->camera pose,
+with the library's histogram, kernel density estimate and mutual information, without files, the crop box or the
+optimiser:
+
+```python
+mi = sensors_calib_mi.MutualInformation(rgb, K, 256)  # RGB uint8 H x W x 3, intrinsics 3 x 3, bins
+value, co_observed = mi(points, reflectivity, pose)   # N x 3, N in [0, 255], LiDAR->camera 4 x 4
+```
+
+`python -m pytest python/test_mutual_information.py` checks it against `mi_cost_app` on the sample data.
+
 ## :gem: References ##
 ***
 - [Automatic Targetless Extrinsic Calibration of a 3D Lidar and Camera by Maximizing Mutual Information, AAAI 2012](http://robots.engin.umich.edu/publications/gpandey-2012a.pdf)

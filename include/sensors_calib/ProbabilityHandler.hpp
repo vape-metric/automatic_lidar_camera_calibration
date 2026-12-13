@@ -13,6 +13,10 @@
 
 namespace perception
 {
+/**
+ *  @brief marginal and joint probabilities of the grey value Y and the reflectivity X, and their mutual information
+ *  (Pandey et al., AAAI 2012, eqs. 1-4 and 7)
+ */
 class ProbabilityHandler
 {
  public:
@@ -23,12 +27,22 @@ class ProbabilityHandler
     explicit ProbabilityHandler(int numBins);
     ~ProbabilityHandler();
 
-    bool estimateMLE(const HistogramHandler::Ptr& histogram, const bool bayes = false);
-
-    bool estimateJS(const HistogramHandler::Ptr& histogram, const bool bayes = false);
+    /**
+     *  @brief kernel density estimate of the normalised joint histogram (eq. 7): a Gaussian kernel with the bandwidth
+     *  matrix the authors state, Silverman's rule of thumb per variable, 1.06 n^(-1/5) diag(sigma_grey,
+     *  sigma_reflectivity) (Pandey's thesis, 2014, eq. 3.16; the AAAI paper names only the proportionality to
+     *  Sigma^(1/2)); the marginals are the marginals of this estimate
+     */
+    bool estimateKDE(const HistogramHandler::Ptr& histogram);
 
     /**
-     *  @brief calculate mutual information cost
+     *  @brief James-Stein-type shrinkage of the maximum-likelihood cell frequencies towards the uniform distribution
+     *  (Hausser and Strimmer 2009), the estimator the paper names as a drop-in alternative
+     */
+    bool estimateJS(const HistogramHandler::Ptr& histogram);
+
+    /**
+     *  @brief mutual information H(X) + H(Y) - H(X, Y) in nats; normalised: 2 MI / (H(X) + H(Y))
      */
     double calculateMICost(const bool normalize = false) const;
 
@@ -53,15 +67,13 @@ class ProbabilityHandler
     }
 
  private:
-    void smoothKDE();  // kernel density estimation-based smoothing
+    void reset(int totalPoints);
+    void updateMarginals();
 
  private:
-    Probability m_grayProb;
-    Probability m_intensityProb;
-    JointProbability m_jointProb;
-
-    double m_sigmaGrayBandwidth;
-    double m_sigmaIntensityBandwidth;
+    Probability m_grayProb;        // numBins x 1
+    Probability m_intensityProb;   // 1 x numBins
+    JointProbability m_jointProb;  // rows: grey-value bin, columns: reflectivity bin
 
     int m_numBins;
     int m_totalPoints;
